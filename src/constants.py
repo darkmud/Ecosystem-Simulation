@@ -1,0 +1,8 @@
+import pygame
+
+SCALE = 8
+RADIUS = int(SCALE / 2)
+SIZE = WINDOW_WIDTH, WINDOW_HEIGHT = 128, 128
+BLOCK_SIZE = 1 * SCALE
+GRID_COLOR = pygame.Color(0, 0, 0)
+
