@@ -8,7 +8,7 @@ import Organism as org
 import Simulator as simulator
 
 def main():
-    sim = simulator.Simulator(scale=7, numorgs=1000)
+    sim = simulator.Simulator(scale=7.0, numorgs=1000)
     sim.spawn_orgs(100) # MAX 896 x 896 spots = 114688 circles
     running = True
 
@@ -27,8 +27,8 @@ def main():
         screen.fill("white")
         # RENDER YOUR GAME HERE
         #draw_grid(screen)
+        sim.cycle()
         for orgs in sim.org_list:
-            orgs.move(1)
             pygame.draw.circle(screen, orgs.color, center=(orgs.xpos, orgs.ypos), radius=sim.RADIUS)
 
         # flip() the display to put your work on screen

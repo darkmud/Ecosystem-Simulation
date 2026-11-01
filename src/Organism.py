@@ -3,12 +3,13 @@ import pygame
 import random
 
 class Organism:
-    def __init__(self, id, xpos, ypos, vx, vy, scale):
+    def __init__(self, id, xpos, ypos, vx, vy, scale, radius):
         self.id = id
         self.r = np.array((xpos, ypos))
         self.v = np.array((vx ,vy))
-        self.radius = int(scale / 2)
+        self.radius = radius
         self.scale = scale
+        self.mass = 1
 
         self.color = pygame.Color(random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
 
@@ -37,14 +38,9 @@ class Organism:
     @vy.setter
     def vy(self, value):
         self.v[1] = value
-    
+
     def move(self, dt):
         self.r += self.v * dt
 
-        if self.xpos < self.radius or self.xpos > 128 * self.scale - self.radius:
-            self.v[0] = self.v[0] * -1
-            self.xpos = self.xpos + self.v[0]
-
-        if self.ypos < self.radius or self.ypos > 128 * self.scale - self.radius:
-            self.v[1] = self.v[1] * -1
-            self.ypos = self.ypos + self.v[1]
+    def isOverlap(self, other):
+        return np.hypot(*(self.r - other.r)) < self.radius + other.radius
