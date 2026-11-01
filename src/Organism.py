@@ -13,6 +13,7 @@ class Organism:
 
         # Organism Attributes
         self.color = pygame.Color(random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
+        self.energy = 100
 
     # Credit scipython Documentation https://scipython.com/blog/two-dimensional-collisions/
     @property

@@ -12,7 +12,7 @@ class Simulator:
         self.RADIUS = int(self.SCALE / 2)
         self.WINDOW_HEIGHT = 128 * scale + 128
         self.WINDOW_WIDTH = 128 * scale + 128
-        self.world_state = np.zeros((128, 128), dtype=np.int16)
+        self.world_state = np.zeros((128, 128), dtype=np.int32)
         self.org_list = []
         self.food_list = []
         self.numorgs = numorgs
@@ -27,8 +27,20 @@ class Simulator:
                 xpos = random.randrange(0, 128)
                 ypos = random.randrange(0, 128)
 
-            self.org_list.append(org.Organism(id, xpos, ypos, random.randrange(-1, 1), random.randrange(-1, 1), self.RADIUS))
+            self.org_list.append(org.Organism(id, xpos, ypos, 0, 0, self.RADIUS))
             self.world_state[xpos, ypos] = self.org_list[-1].id
+
+    def spawn_food(self, numfood):
+        for id in range(1, numfood + 1):
+            xpos = random.randrange(0, 128)
+            ypos = random.randrange(0, 128)
+
+            while self.world_state[xpos, ypos] != 0:
+                xpos = random.randrange(0, 128)
+                ypos = random.randrange(0, 128)
+
+            id = id << 8
+            self.world_state[xpos, ypos] = id
 
     # def spawn_orgs_testfull(self, numorgs):
     #     for x in range(numorgs):

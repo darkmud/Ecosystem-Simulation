@@ -13,10 +13,10 @@ def worldToScreen(orgs):
 
     return (x, y)
 
-
 def main():
     sim = simulator.Simulator(scale=6, numorgs=128)
     sim.spawn_orgs(sim.numorgs) # MAX 896 x 896 spots = 114688 circles
+    sim.spawn_food(100)
     running = True
 
     pygame.init()
@@ -39,14 +39,14 @@ def main():
         # RENDER YOUR GAME HERE
         #grid.draw_grid_to_surface(screen)
         sim.cycle()
-        for orgs in sim.org_list:
-            pygame.draw.circle(screen, orgs.color, center=worldToScreen(orgs), radius=orgs.radius)
+        # for orgs in sim.org_list:
+        #     pygame.draw.circle(screen, orgs.color, center=worldToScreen(orgs), radius=orgs.radius)
 
-        # for item in world_state:
-        #   if it is a food:
-        #       draw food item with center=worldToScreen(item)
-        #   if it is a org:
-        #       draw org item
+        for (x, y), item in np.ndenumerate(sim.world_state):
+          if item & 0b1111111100000000 != 0: #food
+            pygame.draw.rect(screen, "green", pygame.Rect(x * sim.SCALE + x + 1, y * sim.SCALE + y + 1, sim.SCALE, sim.SCALE))
+          else:
+              pygame.draw.circle(screen, sim.org_list[item].color, center=worldToScreen(sim.org_list[item]), radius=sim.org_list[item].radius)
 
         # flip() the display to put your work on screen
         pygame.display.flip()
