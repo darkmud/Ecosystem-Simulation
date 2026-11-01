@@ -6,7 +6,7 @@ class Organism:
     def __init__(self, id, xpos, ypos, vx, vy, radius):
         # Movement Attributes
         self.id = id
-        self.r = np.array((float(xpos), float(ypos)))
+        self.r = np.array((xpos, ypos))
         self.v = np.array((vx ,vy))
         self.radius = radius
         self.mass = 1
@@ -41,7 +41,7 @@ class Organism:
         self.v[1] = value
 
     def move(self, dt):
-        self.r += self.v * dt
+        self.r = self.r + self.v * dt
 
     def isOverlap(self, other):
         return np.hypot(*(self.r - other.r)) < self.radius + other.radius
