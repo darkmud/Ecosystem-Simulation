@@ -19,10 +19,10 @@ class Simulator:
         
     def draw_grid(self, screen):
         # Draw vertical lines
-        for x in range(0, self.WINDOW_WIDTH, self.SCALE):
+        for x in range(self.RADIUS, self.WINDOW_WIDTH - self.RADIUS, self.SCALE):
             pygame.draw.line(screen, GRID_COLOR, (x + self.SCALE / 2, 0), (x + self.SCALE / 2, self.WINDOW_HEIGHT))
         # Draw horizontal lines
-        for y in range(0, self.WINDOW_HEIGHT, self.SCALE):
+        for y in range(self.RADIUS, self.WINDOW_HEIGHT - self.RADIUS, self.SCALE):
             pygame.draw.line(screen, GRID_COLOR, (0, y + self.SCALE / 2), (self.WINDOW_WIDTH, y + self.SCALE / 2))
 
     def spawn_orgs(self, numorgs):
@@ -34,8 +34,10 @@ class Simulator:
                 xpos = random.randrange(0 + self.RADIUS, 128 - self.RADIUS)
                 ypos = random.randrange(0 + self.RADIUS, 128 - self.RADIUS)
 
-            self.org_list.append(org.Organism(id, xpos * self.SCALE, ypos * self.SCALE, random.randrange(-2,2), random.randrange(-2,2), self.SCALE, self.RADIUS))
+            self.org_list.append(org.Organism(id, xpos * self.SCALE, ypos * self.SCALE, random.uniform(-2.0, 2.0), random.uniform(-2.0, 2.0), self.RADIUS))
             self.world_state[xpos, ypos] = self.org_list[-1].id
+
+    # def spawn_food(self, numfood):
 
     def handle_wall_collision(self, organism):
         # if x coordinate is past the screen to the left

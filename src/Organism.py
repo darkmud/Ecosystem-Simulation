@@ -3,14 +3,15 @@ import pygame
 import random
 
 class Organism:
-    def __init__(self, id, xpos, ypos, vx, vy, scale, radius):
+    def __init__(self, id, xpos, ypos, vx, vy, radius):
+        # Movement Attributes
         self.id = id
-        self.r = np.array((xpos, ypos))
+        self.r = np.array((float(xpos), float(ypos)))
         self.v = np.array((vx ,vy))
         self.radius = radius
-        self.scale = scale
         self.mass = 1
 
+        # Organism Attributes
         self.color = pygame.Color(random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
 
     # Credit scipython Documentation https://scipython.com/blog/two-dimensional-collisions/
