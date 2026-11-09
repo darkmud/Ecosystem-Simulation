@@ -10,16 +10,18 @@ class Simulator:
     def __init__(self, scale, numorgs):
         self.SCALE = scale
         self.RADIUS = int(self.SCALE / 2)
+        # additional 128 needed for grid lines as they are 1 px wide
         self.WINDOW_HEIGHT = 128 * scale + 128
         self.WINDOW_WIDTH = 128 * scale + 128
         self.world_state = np.zeros((128, 128), dtype=np.int32)
         self.org_list = []
         self.food_list = []
         self.numorgs = numorgs
-        self.dt = 0.1
+        self.dt = 1
+        self.cycles = 1000
 
     def spawn_orgs(self, numorgs):
-        for id in range(numorgs):
+        for id in range(1, numorgs + 1):
             xpos = random.randrange(0, 128)
             ypos = random.randrange(0, 128)
 
@@ -27,7 +29,7 @@ class Simulator:
                 xpos = random.randrange(0, 128)
                 ypos = random.randrange(0, 128)
 
-            self.org_list.append(org.Organism(id, xpos, ypos, 0, 0, self.RADIUS))
+            self.org_list.append(org.Organism(id, xpos, ypos, random.randrange(-1, 2), random.randrange(-1, 2), self.RADIUS))
             self.world_state[xpos, ypos] = self.org_list[-1].id
 
     def spawn_food(self, numfood):
@@ -39,8 +41,7 @@ class Simulator:
                 xpos = random.randrange(0, 128)
                 ypos = random.randrange(0, 128)
 
-            id = id << 8
-            self.world_state[xpos, ypos] = id
+            self.world_state[xpos, ypos] = -id
 
     # def spawn_orgs_testfull(self, numorgs):
     #     for x in range(numorgs):
@@ -58,8 +59,8 @@ class Simulator:
             organism.vx = -organism.vx
 
         # if x cooridnate is past the screen to the right
-        if organism.xpos > 128:
-            organism.xpos = 128
+        if organism.xpos > 127:
+            organism.xpos = 127
             organism.vx = -organism.vx
 
         # if y coordinate is past the bottom of the screen
@@ -68,12 +69,24 @@ class Simulator:
             organism.vy = -organism.vy
 
         # if y cooridnate is past the top of the screen
-        if organism.ypos > 128:
-            organism.ypos = 128
+        if organism.ypos > 127:
+            organism.ypos = 127
             organism.vy = -organism.vy
+
+
+
+    # TODO: need to resolve cardinal direction movement, and update world state per cycle movement rather than elastic movement
+
+    def isOverlap(self, org1, org2):
+        return self.world_state[org1.xpos, org1.ypos] and self.world_state[org2.xpos, org2.ypos]
+
+    def move(self, org):
+        xpos, ypos = org.r
+        org.r = org.r + org.v * self.dt
+        self.world_state[xpos, ypos] = 0
 
     def cycle(self):
         for orgs in self.org_list:
-            orgs.move(self.dt)
+            self.move(orgs)
             self.handle_wall_collision(orgs)
-        # self.handle_collisions()
+            self.world_state[orgs.xpos, orgs.ypos] = orgs.id
