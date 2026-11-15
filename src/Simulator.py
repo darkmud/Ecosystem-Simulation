@@ -2,12 +2,9 @@ import numpy as np
 import pygame
 import random
 import Organism as org
-from itertools import combinations
-
-GRID_COLOR = pygame.Color(0, 0, 0)
 
 class Simulator:
-    def __init__(self, scale, numorgs):
+    def __init__(self, scale, numorgs, numfood):
         self.SCALE = scale
         self.RADIUS = int(self.SCALE / 2)
         # additional 128 needed for grid lines as they are 1 px wide
@@ -15,10 +12,12 @@ class Simulator:
         self.WINDOW_WIDTH = 128 * scale + 128
         self.world_state = np.zeros((128, 128), dtype=np.int32)
         self.org_list = []
-        self.food_list = []
-        self.numorgs = numorgs
         self.dt = 1
         self.cycles = 1000
+        self.running = True
+
+        self.spawn_orgs(numorgs)
+        self.spawn_food(numfood)
 
     def spawn_orgs(self, numorgs):
         for id in range(1, numorgs + 1):
@@ -73,20 +72,26 @@ class Simulator:
             organism.ypos = 127
             organism.vy = -organism.vy
 
-
-
     # TODO: need to resolve cardinal direction movement, and update world state per cycle movement rather than elastic movement
 
     def isOverlap(self, org1, org2):
         return self.world_state[org1.xpos, org1.ypos] and self.world_state[org2.xpos, org2.ypos]
 
     def move(self, org):
-        xpos, ypos = org.r
-        org.r = org.r + org.v * self.dt
-        self.world_state[xpos, ypos] = 0
+        org.energy -= 1 * np.linalg.norm(org.v) + 0.2
+        if org.energy <= 0:
+            self.org_list.remove(org)
+        else:
+            xpos, ypos = org.r
+            org.r = org.r + org.v * self.dt
+            self.world_state[xpos, ypos] = 0
 
     def cycle(self):
         for orgs in self.org_list:
             self.move(orgs)
             self.handle_wall_collision(orgs)
             self.world_state[orgs.xpos, orgs.ypos] = orgs.id
+        
+        self.cycles -= 1
+        if self.cycles == 0:
+            self.running = False

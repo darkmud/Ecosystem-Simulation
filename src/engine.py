@@ -1,5 +1,5 @@
 import numpy as np
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt
 import pygame
 from pygame_gridcalculator import GridCalculator
 
@@ -21,10 +21,7 @@ def coordWorldToScreen(xpos, ypos):
     return (x, y)
 
 def main():
-    sim = simulator.Simulator(scale=6, numorgs=128)
-    sim.spawn_orgs(sim.numorgs) # MAX 896 x 896 spots = 114688 circles
-    sim.spawn_food(100)
-    running = True
+    sim = simulator.Simulator(scale=6, numorgs=128, numfood=100)
 
     pygame.init()
     screen = pygame.display.set_mode((sim.WINDOW_WIDTH,sim.WINDOW_HEIGHT), pygame.RESIZABLE)
@@ -34,14 +31,14 @@ def main():
     square = pygame.Surface((sim.SCALE + 1, sim.SCALE + 1))
     square.fill((0, 128, 0))
 
-    while running:
+    while sim.running:
         # fill the screen with a color to wipe away anything from last frame
         screen.fill("white")
         # poll for events
         # pygame.QUIT event means the user clicked X to close your window
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                sim.running = False
             elif event.type == pygame.VIDEORESIZE:
                 sim.WINDOW_WIDTH, sim.WINDOW_HEIGHT= event.w, event.h
                 screen = pygame.display.set_mode((sim.WINDOW_WIDTH,sim.WINDOW_HEIGHT), pygame.RESIZABLE)
@@ -71,11 +68,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-        # TODO: Fix food org differentiation, this currently assumes that max orgs is 128, but its actually >128.
-        # Also using the 0b to differentiate wont work as different indexes in the world state change based on movement now
-        # for item in np.ndenumerate(sim.world_state):
-        #   if item < 0: #food
-        #     pygame.draw.rect(screen, "green", pygame.Rect(x * sim.SCALE + x + 1, y * sim.SCALE + y + 1, sim.SCALE, sim.SCALE))
-        #   else:
-        #       pygame.draw.circle(screen, sim.org_list[item].color, center=worldToScreen(sim.org_list[item]), radius=sim.org_list[item].radius)
