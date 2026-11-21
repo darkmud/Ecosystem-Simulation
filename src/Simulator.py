@@ -51,46 +51,25 @@ class Simulator:
 
     # def spawn_food(self, numfood):
 
-    def handle_wall_collision(self, organism):
-        # if x coordinate is past the screen to the left
-        if organism.xpos < 0:
-            organism.xpos = 0
-            organism.vx = -organism.vx
-
-        # if x cooridnate is past the screen to the right
-        if organism.xpos > 127:
-            organism.xpos = 127
-            organism.vx = -organism.vx
-
-        # if y coordinate is past the bottom of the screen
-        if organism.ypos < 0:
-            organism.ypos = 0
-            organism.vy = -organism.vy
-
-        # if y cooridnate is past the top of the screen
-        if organism.ypos > 127:
-            organism.ypos = 127
-            organism.vy = -organism.vy
-
     # TODO: need to resolve cardinal direction movement, and update world state per cycle movement rather than elastic movement
 
     def isOverlap(self, org1, org2):
         return self.world_state[org1.xpos, org1.ypos] and self.world_state[org2.xpos, org2.ypos]
 
-    def move(self, org):
-        org.energy -= 1 * np.linalg.norm(org.v) + 0.2
-        if org.energy <= 0:
-            self.org_list.remove(org)
-        else:
-            xpos, ypos = org.r
-            org.r = org.r + org.v * self.dt
-            self.world_state[xpos, ypos] = 0
-
     def cycle(self):
         for orgs in self.org_list:
-            self.move(orgs)
-            self.handle_wall_collision(orgs)
-            self.world_state[orgs.xpos, orgs.ypos] = orgs.id
+            if orgs.energy <= 0:
+                self.org_list.remove(orgs)
+            else:
+                xpos, ypos = orgs.r
+
+                orgs.move()
+
+                if self.world_state[orgs.xpos, orgs.ypos] < 0: # food here
+                    orgs.energy += 30
+
+                self.world_state[orgs.xpos, orgs.ypos] = orgs.id
+                self.world_state[xpos, ypos] = 0
         
         self.cycles -= 1
         if self.cycles == 0:

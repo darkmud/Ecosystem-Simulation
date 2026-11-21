@@ -21,7 +21,7 @@ def coordWorldToScreen(xpos, ypos):
     return (x, y)
 
 def main():
-    sim = simulator.Simulator(scale=6, numorgs=128, numfood=100)
+    sim = simulator.Simulator(scale=6, numorgs=128, numfood=1000)
 
     pygame.init()
     screen = pygame.display.set_mode((sim.WINDOW_WIDTH,sim.WINDOW_HEIGHT), pygame.RESIZABLE)
