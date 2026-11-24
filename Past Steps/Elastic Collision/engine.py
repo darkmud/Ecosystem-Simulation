@@ -4,8 +4,8 @@ import pygame
 import random
 import itertools
 
-import Organism as org
-import Simulator as simulator
+import ecosim.Organism as org
+import ecosim.Simulator as simulator
 
 def main():
     sim = simulator.Simulator(scale=7.0, numorgs=1000)

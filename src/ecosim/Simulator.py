@@ -28,7 +28,7 @@ class Simulator:
                 xpos = random.randrange(0, 128)
                 ypos = random.randrange(0, 128)
 
-            self.org_list.append(org.Organism(id, xpos, ypos, random.randrange(-1, 2), random.randrange(-1, 2), self.RADIUS))
+            self.org_list.append(org.Organism(id, xpos, ypos, random.randrange(-2, 3), random.randrange(-2, 3), self.RADIUS))
             self.world_state[xpos, ypos] = self.org_list[-1].id
 
     def spawn_food(self, numfood):
@@ -51,17 +51,18 @@ class Simulator:
 
     # def spawn_food(self, numfood):
 
-    # TODO: need to resolve cardinal direction movement, and update world state per cycle movement rather than elastic movement
-
     def isOverlap(self, org1, org2):
         return self.world_state[org1.xpos, org1.ypos] and self.world_state[org2.xpos, org2.ypos]
 
     def cycle(self):
+        remove_list = []
         for orgs in self.org_list:
             if orgs.energy <= 0:
-                self.org_list.remove(orgs)
+                self.world_state[orgs.xpos, orgs.ypos] = 0
+                remove_list.append(self.org_list.index(orgs))
             else:
                 xpos, ypos = orgs.r
+                orgs.age += 1
 
                 orgs.move()
 
@@ -70,6 +71,9 @@ class Simulator:
 
                 self.world_state[orgs.xpos, orgs.ypos] = orgs.id
                 self.world_state[xpos, ypos] = 0
+
+        for orgs in remove_list:
+            self.org_list.pop(orgs)
         
         self.cycles -= 1
         if self.cycles == 0:

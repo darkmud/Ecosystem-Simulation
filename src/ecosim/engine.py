@@ -57,7 +57,7 @@ def main():
         screen.blits([(square, coordWorldToScreen(x, y)) for x, y in food_xy.tolist()], doreturn=False)
 
         for orgs in sim.org_list:
-            pygame.draw.circle(screen, orgs.color, center=worldToScreen(orgs), radius=orgs.radius)
+            pygame.draw.circle(screen, pygame.Color(orgs.color), center=worldToScreen(orgs), radius=orgs.radius)
        
         # flip() the display to put your work on screen
         pygame.display.flip()

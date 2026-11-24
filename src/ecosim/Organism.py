@@ -1,7 +1,6 @@
 import numpy as np
-import pygame
 import random
-import torch
+import NeuralNetwork as NN
 
 class Organism:
     def __init__(self, id, xpos, ypos, vx, vy, radius):
@@ -21,8 +20,10 @@ class Organism:
                          "NW" : np.array((-1, -1))}
 
         # Organism Attributes
-        self.color = pygame.Color(random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
+        self.color = (random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
         self.energy = 100
+        self.age = 0
+        self.brain = NN.NeuralNetwork()
 
     # Credit scipython Documentation https://scipython.com/blog/two-dimensional-collisions/
     @property
@@ -76,3 +77,26 @@ class Organism:
         if self.ypos > 127:
             self.ypos = 127
             self.vy = -self.vy
+
+    # SENSORS
+    def getSensors(self, world_state):
+
+        return sensorVec
+    
+    def getClosestFood(self, world_state):
+        return
+
+    # def getEnergy(self):
+    #     return self.energy
+
+    # def getXpos(self):
+    #     return self.xpos
+
+    # def getYpos(self):
+    #     return self.ypos
+
+    # def getVx(self):
+    #     return self.vx
+    
+    # def getVy(self):
+    #     return self.vy
