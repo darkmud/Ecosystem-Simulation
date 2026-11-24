@@ -21,12 +21,3 @@ class Layer:
         Z = inputs @ self.weights.T + self.bias
 
         return np.tanh(Z) # activation function
-
-if __name__ == "__main__":
-    sensors = np.array([0.2, 0.5, 0.9])
-
-    network = NeuralNetwork(sensors)
-    
-    outputs = network.forward_pass()
-
-    print(outputs)

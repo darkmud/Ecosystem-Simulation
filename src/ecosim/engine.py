@@ -2,7 +2,6 @@ import numpy as np
 # import matplotlib.pyplot as plt
 import pygame
 from pygame_gridcalculator import GridCalculator
-
 import Simulator as simulator
 
 def worldToScreen(orgs):
@@ -28,8 +27,8 @@ def main():
     grid = GridCalculator(sim.WINDOW_WIDTH, sim.WINDOW_HEIGHT, 128, 128)
     grid_bool = False
     clock = pygame.time.Clock()
-    square = pygame.Surface((sim.SCALE + 1, sim.SCALE + 1))
-    square.fill((0, 128, 0))
+    food_square = pygame.Surface((sim.SCALE + 1, sim.SCALE + 1))
+    food_square.fill((0, 128, 0)) # Food color green
 
     while sim.running:
         # fill the screen with a color to wipe away anything from last frame
@@ -53,8 +52,8 @@ def main():
 
         sim.cycle()
 
-        food_xy = np.argwhere(sim.world_state < 0)
-        screen.blits([(square, coordWorldToScreen(x, y)) for x, y in food_xy.tolist()], doreturn=False)
+        for food in sim.food_list:
+            screen.blits([(food_square, coordWorldToScreen(food.xpos, food.ypos))], doreturn=False)
 
         for orgs in sim.org_list:
             pygame.draw.circle(screen, pygame.Color(orgs.color), center=worldToScreen(orgs), radius=orgs.radius)

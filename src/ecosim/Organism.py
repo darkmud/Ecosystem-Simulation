@@ -9,15 +9,14 @@ class Organism:
         self.r = np.array((xpos, ypos))
         self.v = np.array((vx ,vy))
         self.radius = radius
-        self.mass = 1
-        self.movement = {"N" : np.array((0, 1)),
-                         "NE" : np.array((1, 1)),
-                         "E" : np.array((1, 0)),
-                         "SE" : np.array((1, -1)),
-                         "S" : np.array((0, -1)),
-                         "SW" : np.array((-1, -1)),
-                         "W" : np.array((-1, 0)),
-                         "NW" : np.array((-1, -1))}
+        # self.movement = {"N" : np.array((0, 1)),
+        #                  "NE" : np.array((1, 1)),
+        #                  "E" : np.array((1, 0)),
+        #                  "SE" : np.array((1, -1)),
+        #                  "S" : np.array((0, -1)),
+        #                  "SW" : np.array((-1, -1)),
+        #                  "W" : np.array((-1, 0)),
+        #                  "NW" : np.array((-1, -1))}
 
         # Organism Attributes
         self.color = (random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
@@ -63,7 +62,7 @@ class Organism:
             self.xpos = 0
             self.vx = -self.vx
 
-        # if x cooridnate is past the screen to the right
+        # if x coordinate is past the screen to the right
         if self.xpos > 127:
             self.xpos = 127
             self.vx = -self.vx
