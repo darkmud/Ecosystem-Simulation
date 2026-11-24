@@ -27,7 +27,7 @@ def main():
     grid = GridCalculator(sim.WINDOW_WIDTH, sim.WINDOW_HEIGHT, 128, 128)
     grid_bool = False
     clock = pygame.time.Clock()
-    food_square = pygame.Surface((sim.SCALE + 1, sim.SCALE + 1))
+    food_square = pygame.Surface((sim.SCALE, sim.SCALE))
     food_square.fill((0, 128, 0)) # Food color green
 
     while sim.running:
