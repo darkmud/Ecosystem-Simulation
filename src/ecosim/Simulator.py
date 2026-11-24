@@ -6,7 +6,7 @@ import Food as food
 class Simulator:
     def __init__(self, scale, numorgs, numfood):
         self.SCALE = scale
-        self.RADIUS = int(self.SCALE / 2)
+        self.RADIUS = self.SCALE / 2
         # additional 128 needed for grid lines as they are 1 px wide
         self.WINDOW_HEIGHT = 128 * scale + 128
         self.WINDOW_WIDTH = 128 * scale + 128
@@ -30,7 +30,7 @@ class Simulator:
                 xpos = random.randrange(0, 128)
                 ypos = random.randrange(0, 128)
 
-            orgs = org.Organism(id, xpos, ypos, random.randrange(-2, 3), random.randrange(-2, 3), self.RADIUS)
+            orgs = org.Organism(id, xpos, ypos, random.randrange(-1, 2), random.randrange(-1, 2))
             self.org_list.append(orgs)
             self.world_state[xpos][ypos] = orgs
 
@@ -47,44 +47,66 @@ class Simulator:
             self.food_list.append(foods)
             self.world_state[xpos][ypos] = foods
 
-    def isOverlap(self, org1, org2):
-        return self.world_state[org1.xpos, org1.ypos] and self.world_state[org2.xpos, org2.ypos]
+    def killOrg(self, orgs):
+        orgs.alive = False
+        self.world_state[orgs.xpos][orgs.ypos] = 0
+
+    def eat(self, orgs, food):
+        food.eaten = True
+        orgs.energy += 30
+
+    def move(self, orgs):
+        new_xpos = orgs.xpos + orgs.vx
+        new_ypos = orgs.ypos + orgs.vy
+        new_xpos, new_ypos = self.handle_wall_collision(new_xpos, new_ypos, orgs)
+        orgs.energy -= 1 * np.linalg.norm(orgs.v) + 0.2
+
+        if self.world_state[new_xpos][new_ypos] == 0:
+            self.world_state[orgs.xpos][orgs.ypos] = 0
+            self.world_state[new_xpos][new_ypos] = orgs
+            orgs.xpos = new_xpos
+            orgs.ypos = new_ypos
+
+        elif isinstance(self.world_state[new_xpos][new_ypos], food.Food):
+            foods = self.world_state[new_xpos][new_ypos]
+            self.eat(orgs, foods)
+            self.world_state[orgs.xpos][orgs.ypos] = 0
+            self.world_state[new_xpos][new_ypos] = orgs
+            orgs.xpos = new_xpos
+            orgs.ypos = new_ypos
+
+            
+    def handle_wall_collision(self, xpos, ypos, orgs):
+        # if x coordinate is past the screen to the left
+        if xpos < 0:
+            xpos = 0
+            orgs.vx = -orgs.vx
+
+        # if x coordinate is past the screen to the right
+        if xpos > 127:
+            xpos = 127
+            orgs.vx = -orgs.vx
+
+        # if y coordinate is past the bottom of the screen
+        if ypos < 0:
+            ypos = 0
+            orgs.vy = -orgs.vy
+
+        # if y cooridnate is past the top of the screen
+        if ypos > 127:
+            ypos = 127
+            orgs.vy = -orgs.vy
+
+        return xpos, ypos
 
     def cycle(self):
-        # For all organisms:
-        #   If there is no energy left, clear it from the world state
-        #   
-        #   If there is energy to move:
-        #       increase age by 1 cycle
-        #       move it by the vector within the organism
-        #       CHECK collision for other organisms
-        #       if collide:
-        #           find nearest unoccupied cell
-        #       if food:
-        #           eat it and update energy
-        #   Remove dead organisms
-        #   Increment Cycles
-        # remove_list = []
-        # for orgs in self.org_list:
-        #     if orgs.energy <= 0:
-        #         self.world_state[orgs.xpos, orgs.ypos] = 0
-        #         remove_list.append(self.org_list.index(orgs))
-        #     else:
-        #         xpos, ypos = orgs.r
-        #         orgs.age += 1
-
-        #         orgs.move()
-
-        #         if self.world_state[orgs.xpos, orgs.ypos] < 0: # food here
-        #             orgs.energy += 30
-
-        #         self.world_state[xpos, ypos] = 0
-        #         self.world_state[orgs.xpos, orgs.ypos] = orgs.id
-
-        # for orgs in sorted(remove_list, reverse=True):
-        #     self.org_list.pop(orgs)
+        for orgs in self.org_list:
+            if orgs.alive:
+                self.move(orgs)
+                orgs.age += 1
+            if orgs.energy <= 0 and orgs.alive:
+                self.killOrg(orgs)
         
-        # self.cycles -= 1
-        # if self.cycles == 0:
-        #     self.running = False
-        return
+        self.cycles -= 1
+        if self.cycles == 0:
+            self.running = False

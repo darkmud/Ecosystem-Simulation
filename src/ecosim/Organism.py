@@ -3,12 +3,11 @@ import random
 import NeuralNetwork as NN
 
 class Organism:
-    def __init__(self, id, xpos, ypos, vx, vy, radius):
+    def __init__(self, id, xpos, ypos, vx, vy):
         # Movement Attributes
         self.id = id
         self.r = np.array((xpos, ypos))
         self.v = np.array((vx ,vy))
-        self.radius = radius
         # self.movement = {"N" : np.array((0, 1)),
         #                  "NE" : np.array((1, 1)),
         #                  "E" : np.array((1, 0)),
@@ -23,6 +22,7 @@ class Organism:
         self.energy = 100
         self.age = 0
         self.brain = NN.NeuralNetwork()
+        self.alive = True
 
     # Credit scipython Documentation https://scipython.com/blog/two-dimensional-collisions/
     @property
@@ -49,33 +49,6 @@ class Organism:
     @vy.setter
     def vy(self, value):
         self.v[1] = value
-
-    def move(self):
-        self.energy -= 1 * np.linalg.norm(self.v) + 0.2
-        if self.energy > 0:
-            self.r = self.r + self.v
-            self.handle_wall_collision()
-
-    def handle_wall_collision(self):
-        # if x coordinate is past the screen to the left
-        if self.xpos < 0:
-            self.xpos = 0
-            self.vx = -self.vx
-
-        # if x coordinate is past the screen to the right
-        if self.xpos > 127:
-            self.xpos = 127
-            self.vx = -self.vx
-
-        # if y coordinate is past the bottom of the screen
-        if self.ypos < 0:
-            self.ypos = 0
-            self.vy = -self.vy
-
-        # if y cooridnate is past the top of the screen
-        if self.ypos > 127:
-            self.ypos = 127
-            self.vy = -self.vy
 
     # SENSORS
     def getSensors(self, world_state):

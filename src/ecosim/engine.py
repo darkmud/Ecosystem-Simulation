@@ -4,23 +4,21 @@ import pygame
 from pygame_gridcalculator import GridCalculator
 import Simulator as simulator
 
-def worldToScreen(orgs):
+def worldToScreen(xpos, ypos, radius, squareBool=False):
     # Due to the line width in the grid calculation, x-y coordinates are converted to screen coordinates as follows:
     # (x position * SCALE) + radius offset + number of lines expected (x position + 1 more due to 0 indexing)
     # There is an additional radius addition compared to coordWorldToScreen as circles are defined by pygame in the center
-    x = orgs.xpos * 2 * orgs.radius + orgs.radius + orgs.xpos + 1
-    y = orgs.ypos * 2 * orgs.radius + orgs.radius + orgs.ypos + 1
+    x = xpos * 2 * radius + radius + xpos + 1
+    y = ypos * 2 * radius + radius + ypos + 1
 
-    return (x, y)
-
-def coordWorldToScreen(xpos, ypos):
-    x = xpos * 2 * 3 + xpos + 1
-    y = ypos * 2 * 3 + ypos + 1
+    if squareBool:
+        x -= radius
+        y -= radius
 
     return (x, y)
 
 def main():
-    sim = simulator.Simulator(scale=6, numorgs=128, numfood=1000)
+    sim = simulator.Simulator(scale=9, numorgs=128, numfood=1000)
 
     pygame.init()
     screen = pygame.display.set_mode((sim.WINDOW_WIDTH,sim.WINDOW_HEIGHT), pygame.RESIZABLE)
@@ -50,18 +48,22 @@ def main():
             grid.draw_grid_to_surface(screen, (0, 0, 0))
             grid_bool = True
 
+        # COMPUTE CYCLES
         sim.cycle()
 
+        # DRAW CYCLE
         for food in sim.food_list:
-            screen.blits([(food_square, coordWorldToScreen(food.xpos, food.ypos))], doreturn=False)
+            if not food.eaten:
+                screen.blits([(food_square, worldToScreen(food.xpos, food.ypos, sim.RADIUS, squareBool=True))], doreturn=False)
 
         for orgs in sim.org_list:
-            pygame.draw.circle(screen, pygame.Color(orgs.color), center=worldToScreen(orgs), radius=orgs.radius)
+            if orgs.alive:
+                pygame.draw.circle(screen, pygame.Color(orgs.color), center=worldToScreen(orgs.xpos, orgs.ypos, sim.RADIUS), radius=sim.RADIUS)
        
         # flip() the display to put your work on screen
         pygame.display.flip()
 
-        clock.tick(60)  # limits FPS to 60
+        clock.tick(10)  # limits FPS to 60
 
     pygame.quit()
 
