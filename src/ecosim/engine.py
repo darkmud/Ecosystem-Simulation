@@ -18,7 +18,7 @@ def worldToScreen(xpos, ypos, radius, squareBool=False):
     return (x, y)
 
 def main():
-    sim = simulator.Simulator(scale=9, numorgs=128, numfood=1000)
+    sim = simulator.Simulator(scale=9, numorgs=1, numfood=1000)
 
     pygame.init()
     screen = pygame.display.set_mode((sim.WINDOW_WIDTH,sim.WINDOW_HEIGHT), pygame.RESIZABLE)
@@ -59,7 +59,7 @@ def main():
         for orgs in sim.org_list:
             if orgs.alive:
                 pygame.draw.circle(screen, pygame.Color(orgs.color), center=worldToScreen(orgs.xpos, orgs.ypos, sim.RADIUS), radius=sim.RADIUS)
-       
+
         # flip() the display to put your work on screen
         pygame.display.flip()
 
