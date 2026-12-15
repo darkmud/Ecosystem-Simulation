@@ -2,7 +2,7 @@ import pygame
 from pygame_gridcalculator import GridCalculator
 
 class Renderer:
-    def __init__(self, sim): #TODO
+    def __init__(self, sim): #TODO fix sim passing in into config file
         pygame.init()
         self.screen = pygame.display.set_mode((sim.WINDOW_WIDTH,sim.WINDOW_HEIGHT), pygame.RESIZABLE)
         self.grid = GridCalculator(sim.WINDOW_WIDTH, sim.WINDOW_HEIGHT, 128, 128)
