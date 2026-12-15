@@ -1,7 +1,7 @@
 import numpy as np
 import random
-import Organism as org
-import Food as food
+import ecosim.entities.Organism as org
+import ecosim.entities.Food as food
 
 class Simulator:
     def __init__(self, scale, numorgs, numfood):
@@ -10,10 +10,13 @@ class Simulator:
         # additional 128 needed for grid lines as they are 1 px wide
         self.WINDOW_HEIGHT = 128 * scale + 128
         self.WINDOW_WIDTH = 128 * scale + 128
-        self.cycles = 1000
+        self.cycles = 300
         self.running = True
+        self.generation = 0
 
         # Simulator Containers
+
+        # world_state holds references to each object in the x, y coordinate. Holds 0 if empty
         self.world_state = [[0 for _ in range(128)] for _ in range(128)]
         self.org_list = []
         self.food_list = []
@@ -50,10 +53,11 @@ class Simulator:
     def killOrg(self, orgs):
         orgs.alive = False
         self.world_state[orgs.xpos][orgs.ypos] = 0
+        self.org_list.remove(orgs)
 
     def eat(self, orgs, food):
         food.eaten = True
-        orgs.energy += 30
+        orgs.energy += 100
 
     def move(self, orgs):
         new_xpos = orgs.xpos + orgs.vx
@@ -75,7 +79,6 @@ class Simulator:
             orgs.xpos = new_xpos
             orgs.ypos = new_ypos
 
-            
     def handle_wall_collision(self, xpos, ypos, orgs):
         # if x coordinate is past the screen to the left
         if xpos < 0:
@@ -103,10 +106,28 @@ class Simulator:
         for orgs in self.org_list:
             if orgs.alive:
                 self.move(orgs)
+                orgs.brainStep(self.world_state)
                 orgs.age += 1
             if orgs.energy <= 0 and orgs.alive:
                 self.killOrg(orgs)
+
+        for foods in self.food_list:
+            if foods.eaten:
+                foods.regrow_timer -= 1
+
+            if foods.regrow_timer == 0 and self.world_state[foods.xpos][foods.ypos] == 0:
+                foods.eaten = False
+                foods.regrow_timer = 300
+                self.world_state[foods.xpos][foods.ypos] = foods
+            # else:
+            #     print(f"ID:{foods.id} Trampled")
         
         self.cycles -= 1
-        if self.cycles == 0:
-            self.running = False
+        print(len(self.org_list))
+
+    def cleanup(self):
+        # for orgs in self.org_list:
+        #     if orgs.alive:
+        #         self.org_list.append(orgs.reproduce(self.world_state))
+
+        self.cycles = 300

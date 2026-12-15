@@ -4,3 +4,4 @@ class Food:
         self.xpos = xpos
         self.ypos = ypos
         self.eaten = False
+        self.regrow_timer = 300

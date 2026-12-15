@@ -1,2 +1,4 @@
 .venv/
 /src/ecosim/__pycache__/
+/src/ecosim/*/__pycache__/
+.DS_Store

@@ -2,14 +2,16 @@ import numpy as np
 
 class NeuralNetwork:
     def __init__(self):
-        self.input_layer = Layer(3, 4)
-        self.hidden_layer = Layer(4, 2)
+        self.input_layer = Layer(6, 4)
+        self.hidden_layer = Layer(4, 8)
 
     def forward_pass(self, sensors):
         hidden = self.input_layer.forward(sensors)
         outputs = self.hidden_layer.forward(hidden)
 
-        return outputs # 2D vector output
+        movIDX = np.argmax(outputs)
+
+        return movIDX
 
 class Layer:
     def __init__(self, input_size, output_size):
