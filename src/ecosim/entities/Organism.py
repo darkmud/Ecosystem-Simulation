@@ -1,6 +1,7 @@
 import numpy as np
 import random
-import ecosim.entities.NeuralNetwork as NN
+from ecosim.entities.NeuralNetwork import NeuralNetwork
+from ecosim.entities.Food import Food
 
 class Organism:
     def __init__(self, id, xpos, ypos, vx, vy):
@@ -22,9 +23,11 @@ class Organism:
         # Organism Attributes
         self.color = (random.randrange(0,255), random.randrange(0,255), random.randrange(0,255))
         self.energy = 100
+        self.total_energy_gain = 0
         self.age = 0
-        self.brain = NN.NeuralNetwork()
+        self.brain = NeuralNetwork()
         self.alive = True
+        self.visionRadius = 5
 
     def brainStep(self, world_state):
         movIDX = self.brain.forward_pass(self.getSensors(world_state))
@@ -39,11 +42,9 @@ class Organism:
 
     # SENSORS
     def getSensors(self, world_state):
-        sensorVec = np.array((self.getEnergyNorm(), self.getXpos(), self.getYpos(), self.vx, self.vy, self.getAge()))
+        foodx, foody = self.getClosestFood(world_state)
+        sensorVec = np.array((foodx, foody, self.getEnergyNorm(), self.getXpos(), self.getYpos(), self.vx, self.vy, self.getAge()))
         return sensorVec
-    
-    def getClosestFood(self, world_state):
-        return
 
     def getEnergyNorm(self):
         return self.energy / 100
@@ -57,13 +58,49 @@ class Organism:
     def getAge(self):
         return self.age / 1000
 
-    # def getVx(self):
-    #     return self.vx
-    
-    # def getVy(self):
-    #     return self.vy
+    def getClosestFood(self, world_state):
+        results = self.getVisionCone()
+        dist = self.visionRadius + 1
+        closestFood = np.array((0, 0)) / np.linalg.norm(np.array((0, 0)))
+        for x, y in results:
+            if isinstance(world_state[x][y], Food):
+                distNew = np.linalg.norm((x - self.xpos, y - self.ypos))
+                if distNew < dist:
+                    dist = distNew
+                    closestFood = np.array((x - self.xpos, y - self.ypos)) / distNew
 
-        # Credit scipython Documentation https://scipython.com/blog/two-dimensional-collisions/
+        return closestFood
+
+    def getVisionCone(self):
+        # Get Bounding Box of Vision Radius
+        minX = max(0, self.xpos - self.visionRadius)
+        maxX = min(self.xpos + self.visionRadius, 127)
+        minY = max(0, self.ypos - self.visionRadius)
+        maxY = min(self.ypos + self.visionRadius, 127)
+        
+        x_coords = range(minX, maxX)
+        y_coords = range(minY, maxY)
+
+        rad = np.radians(60)
+        dx, dy = np.cos(rad), np.sin(rad)
+        r_squared = self.visionRadius * self.visionRadius
+        cos_half_angle_sq = 0.75
+        results = []
+
+        for x in x_coords:
+            for y in y_coords:
+                vx, vy = x - self.xpos, y - self.ypos
+                dist_sq = vx * vx + vy * vy
+
+                if dist_sq <= r_squared:
+                    dot = vx * dx + vy * dy
+                    if dot > 0 and (dot * dot) >= cos_half_angle_sq * dist_sq:
+                        results.append((x, y))
+
+        return results
+
+
+    # Credit scipython Documentation https://scipython.com/blog/two-dimensional-collisions/
     @property
     def xpos(self):
         return self.r[0]

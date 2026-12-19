@@ -2,6 +2,8 @@ import numpy as np
 import random
 import ecosim.entities.Organism as org
 import ecosim.entities.Food as food
+from ecosim.entities.NeuralNetwork import NeuralNetwork
+import copy
 
 class Simulator:
     def __init__(self, scale, numorgs, numfood):
@@ -12,7 +14,7 @@ class Simulator:
         self.WINDOW_WIDTH = 128 * scale + 128
         self.cycles = 300
         self.running = True
-        self.generation = 0
+        self.generation = 1
 
         # Simulator Containers
 
@@ -24,7 +26,7 @@ class Simulator:
         self.spawn_orgs(numorgs)
         self.spawn_food(numfood)
 
-    def spawn_orgs(self, numorgs):
+    def spawn_orgs(self, numorgs, copybrain: bool = False, braintocopy: NeuralNetwork = None):
         for id in range(1, numorgs + 1):
             xpos = random.randrange(0, 128)
             ypos = random.randrange(0, 128)
@@ -34,6 +36,10 @@ class Simulator:
                 ypos = random.randrange(0, 128)
 
             orgs = org.Organism(id, xpos, ypos, random.randrange(-1, 2), random.randrange(-1, 2))
+
+            if copybrain:
+                orgs.brain = braintocopy
+
             self.org_list.append(orgs)
             self.world_state[xpos][ypos] = orgs
 
@@ -46,7 +52,7 @@ class Simulator:
                 xpos = random.randrange(0, 128)
                 ypos = random.randrange(0, 128)
 
-            foods = food.Food(-id, xpos, ypos)
+            foods = food.Food(id, xpos, ypos)
             self.food_list.append(foods)
             self.world_state[xpos][ypos] = foods
 
@@ -58,6 +64,7 @@ class Simulator:
     def eat(self, orgs, food):
         food.eaten = True
         orgs.energy += 100
+        orgs.total_energy_gain += 100
 
     def move(self, orgs):
         new_xpos = orgs.xpos + orgs.vx
@@ -126,8 +133,18 @@ class Simulator:
         print(len(self.org_list))
 
     def cleanup(self):
-        # for orgs in self.org_list:
-        #     if orgs.alive:
-        #         self.org_list.append(orgs.reproduce(self.world_state))
+        highest_energy = 0
+        fittest = self.org_list[0]
+        for orgs in self.org_list:
+            if orgs.total_energy_gain > highest_energy:
+                highest_energy = orgs.energy
+                fittest = orgs
 
+        print(fittest.total_energy_gain)
+        print(fittest.id)
+
+        self.generation += 1
         self.cycles = 300
+        self.world_state = [[0 for _ in range(128)] for _ in range(128)]
+        self.org_list = []
+        self.food_list = []

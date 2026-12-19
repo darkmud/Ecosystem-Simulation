@@ -40,7 +40,6 @@ class Renderer:
         self.screen.fill("white")
         if self.grid_bool:
             self.grid.draw_grid_to_surface(self.screen, (0, 0, 0))
-            self.grid_bool = True
             
         for food in sim.food_list:
             if not food.eaten:

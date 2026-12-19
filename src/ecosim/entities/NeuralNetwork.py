@@ -2,7 +2,7 @@ import numpy as np
 
 class NeuralNetwork:
     def __init__(self):
-        self.input_layer = Layer(6, 4)
+        self.input_layer = Layer(8, 4)
         self.hidden_layer = Layer(4, 8)
 
     def forward_pass(self, sensors):
