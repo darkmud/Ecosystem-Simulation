@@ -7,7 +7,7 @@ from pygame.time import Clock
 
 
 def main():
-    sim = Simulator(scale=9, numorgs=300, numfood=1000)
+    sim = Simulator(scale=6, numorgs=100, numfood=1000)
     render = Renderer(sim)
     clock = Clock()
 
@@ -18,7 +18,7 @@ def main():
                 sim.cycle()
                 render.draw(sim)
                 # DRAW CYCLE
-                clock.tick(200)  # limits FPS to 60
+                clock.tick(2000)  # limits FPS to 60
 
             print(f"Cycle completed. Generation:{sim.generation}")
             sim.cleanup()

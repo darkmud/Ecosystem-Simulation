@@ -15,6 +15,8 @@ class Simulator:
         self.cycles = 300
         self.running = True
         self.generation = 1
+        self.numorgs = numorgs
+        self.numfood = numfood
 
         # Simulator Containers
 
@@ -26,7 +28,7 @@ class Simulator:
         self.spawn_orgs(numorgs)
         self.spawn_food(numfood)
 
-    def spawn_orgs(self, numorgs, copybrain: bool = False, braintocopy: NeuralNetwork = None):
+    def spawn_orgs(self, numorgs, braintocopy: NeuralNetwork = None):
         for id in range(1, numorgs + 1):
             xpos = random.randrange(0, 128)
             ypos = random.randrange(0, 128)
@@ -37,8 +39,9 @@ class Simulator:
 
             orgs = org.Organism(id, xpos, ypos, random.randrange(-1, 2), random.randrange(-1, 2))
 
-            if copybrain:
-                orgs.brain = braintocopy
+            if braintocopy is not None:
+                braintocopy.mutate()
+                orgs.brain = copy.deepcopy(braintocopy)
 
             self.org_list.append(orgs)
             self.world_state[xpos][ypos] = orgs
@@ -110,7 +113,7 @@ class Simulator:
         return xpos, ypos
 
     def cycle(self):
-        for orgs in self.org_list:
+        for orgs in list(self.org_list):
             if orgs.alive:
                 self.move(orgs)
                 orgs.brainStep(self.world_state)
@@ -134,17 +137,25 @@ class Simulator:
 
     def cleanup(self):
         highest_energy = 0
-        fittest = self.org_list[0]
-        for orgs in self.org_list:
-            if orgs.total_energy_gain > highest_energy:
-                highest_energy = orgs.energy
-                fittest = orgs
+        if self.org_list: # edge case all die before gen up
+            fittest = self.org_list[0]
+            for orgs in self.org_list:
+                if orgs.total_energy_gain > highest_energy:
+                    highest_energy = orgs.energy
+                    fittest = orgs
 
-        print(fittest.total_energy_gain)
-        print(fittest.id)
+            print(fittest.total_energy_gain)
+            print(fittest.id)
 
         self.generation += 1
         self.cycles = 300
         self.world_state = [[0 for _ in range(128)] for _ in range(128)]
         self.org_list = []
         self.food_list = []
+
+        braintocopy = fittest.brain
+
+        self.spawn_orgs(self.numorgs, braintocopy=braintocopy)
+        self.spawn_food(self.numfood)
+
+
