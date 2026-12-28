@@ -1,5 +1,7 @@
 # Ecosystem Simulation
 
+## ALL FEEDBACK WELCOME. BEGINNER LEARNING PROJECT.
+
 **Ecosim** is a neural-network-powered ecosystem simulator. Thousands of simple
 organisms, each guided by a tiny neural network, forage for food, burn energy,
 and die inside a bounded 2D grid — built with
